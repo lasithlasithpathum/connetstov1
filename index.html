@@ -1,0 +1,1440 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONNETsto — POS &amp; REPAIR HUB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-receipt-area, #print-receipt-area * {
+        visibility: visible;
+      }
+      #print-receipt-area {
+        position: fixed;
+        inset: 0;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 20px;
+        z-index: 9999;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" role="status" aria-live="polite"
+    class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 border border-emerald-500/40 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl text-xs font-medium flex items-center gap-2.5">
+    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-text">Notification</span>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <!-- Brand Identity & Addresses -->
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-2xl font-extrabold tracking-tight text-yellow-400">CONNETsto</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase tracking-wider">
+            POS &amp; REPAIR HUB
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Main Branch: No. 27, Kurundugahahetekma, Elpitiya &bull; Repair Center: No. 41, Mahalwarawa, Pannipitiya
+        </p>
+      </div>
+
+      <!-- Google Account Sign-In & Cloud Status Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Cloud Status Pill -->
+        <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <span id="cloud-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloud-status-text" class="font-semibold text-slate-300">Offline / Local Cache</span>
+        </div>
+
+        <!-- Signed-in Google Profile Pill (Hidden when signed out) -->
+        <div id="user-profile-pill" class="hidden items-center gap-2.5 bg-slate-950 border border-emerald-500/30 rounded-xl px-3 py-1.5 text-xs">
+          <img id="user-avatar" src="https://placehold.co/32x32/1e293b/facc15?text=G" alt="User Avatar"
+            onerror="this.src='https://placehold.co/32x32/1e293b/facc15?text=G'"
+            class="w-7 h-7 rounded-full object-cover border border-slate-700" />
+          <div class="leading-tight">
+            <div id="user-display-name" class="font-bold text-white">Google User</div>
+            <div id="user-email" class="text-[11px] text-slate-400 font-mono-num">user@gmail.com</div>
+          </div>
+        </div>
+
+        <!-- 1-Tap Sign in with Google Button -->
+        <button id="google-signin-btn" type="button" onclick="window.signInWithGoogleAccount()"
+          class="flex items-center gap-2 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <!-- Sign Out Button -->
+        <button id="google-signout-btn" type="button" onclick="window.signOutGoogleAccount()"
+          class="hidden bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 font-semibold text-xs px-3.5 py-2.5 rounded-xl transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs & Live Clocks Row -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 pt-1 flex flex-wrap items-center justify-between gap-3">
+      <!-- Primary Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Main Tabs">
+        <button type="button" data-tab="pos" onclick="window.switchTab('pos')"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">
+          POS Billing
+        </button>
+        <button type="button" data-tab="repairs" onclick="window.switchTab('repairs')"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2">
+          <span>Repair Jobs</span>
+          <span id="badge-job-seq" class="font-mono-num text-xs px-2 py-0.5 rounded-lg bg-slate-950 text-amber-300">JOB-000</span>
+        </button>
+        <button type="button" data-tab="inventory" onclick="window.switchTab('inventory')"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          Inventory &amp; Categories
+        </button>
+        <button type="button" data-tab="customers" onclick="window.switchTab('customers')"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2">
+          <span>Customer Base</span>
+          <span id="badge-cust-count" class="font-mono-num text-xs px-2 py-0.5 rounded-lg bg-slate-950 text-cyan-300">0</span>
+        </button>
+        <button type="button" data-tab="reports" onclick="window.switchTab('reports')"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          Profit Reports
+        </button>
+      </nav>
+
+      <!-- Live Clocks & Editable Closing Time -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+          <span class="text-slate-400">Date: </span>
+          <span id="hdr-date" class="font-mono-num font-semibold text-slate-100">--/--/----</span>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+          <span class="text-slate-400">Current Time: </span>
+          <span id="hdr-time" class="font-mono-num font-semibold text-cyan-300">--:--:--</span>
+        </div>
+        <button type="button" onclick="window.openClosingTimeModal()"
+          title="Click to edit store closing time"
+          class="bg-slate-950 hover:bg-slate-900 border border-amber-500/30 rounded-xl px-3 py-1.5 flex items-center gap-1.5 transition">
+          <span class="text-slate-400">Closing In (<span id="hdr-close-target" class="font-mono-num text-amber-300">20:00</span>):</span>
+          <span id="hdr-closing" class="font-mono-num font-bold text-amber-300">--:--:--</span>
+          <span class="text-[10px] text-slate-400 underline ml-1">Edit</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: POS BILLING                                                  -->
+    <!-- =================================================================== -->
+    <section id="view-pos" class="tab-view grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-4">
+        <!-- Search & Category Filter -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label for="pos-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Search Catalog
+            </label>
+            <input id="pos-search" type="text" oninput="window.renderCatalog()"
+              placeholder="Search by product name, SKU, or category..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div class="sm:w-52">
+            <label for="pos-cat-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Category
+            </label>
+            <select id="pos-cat-filter" onchange="window.renderCatalog()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="ALL">All Categories</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="pos-catalog" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Checkout Cart Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 h-fit">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base text-white">Checkout Bill</h2>
+          <button type="button" onclick="window.clearCart()" class="text-xs font-semibold text-rose-400 hover:underline">
+            Clear Cart
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="pos-phone" class="block text-[11px] font-medium text-slate-400 mb-1">Customer Phone</label>
+            <input id="pos-phone" type="tel" oninput="window.lookupCustomerForPos(this.value)"
+              placeholder="e.g. 0771234567"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="pos-cname" class="block text-[11px] font-medium text-slate-400 mb-1">Customer Name (Optional)</label>
+            <input id="pos-cname" type="text" placeholder="Walk-in Customer"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div id="pos-cart-items" class="divide-y divide-slate-800 max-h-64 overflow-y-auto text-sm"></div>
+
+        <div class="border-t border-slate-800 pt-3 space-y-2 text-sm">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal</span>
+            <span id="bill-subtotal" class="font-mono-num">Rs. 0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="bill-discount" class="text-slate-400">Discount (Rs.)</label>
+            <input id="bill-discount" type="number" min="0" value="0" oninput="window.renderCart()"
+              class="w-28 text-right font-mono-num bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sm text-white" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="bill-payment-method" class="text-slate-400">Payment Method</label>
+            <select id="bill-payment-method"
+              class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-semibold text-white">
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div class="flex justify-between font-bold text-base text-emerald-400 pt-1">
+            <span>Net Total</span>
+            <span id="bill-total" class="font-mono-num">Rs. 0.00</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>Estimated Profit</span>
+            <span id="bill-profit" class="font-mono-num text-cyan-300">Rs. 0.00</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="window.completeSale()"
+          class="w-full py-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg">
+          Complete Sale &amp; Print Receipt
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: REPAIR JOBS                                                  -->
+    <!-- =================================================================== -->
+    <section id="view-repairs" class="tab-view hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base text-amber-400">New Repair Job Intake</h2>
+            <p class="text-xs text-slate-400">
+              Tickets created here sync in real time with the technician workbench signed into the same Google account.
+            </p>
+          </div>
+          <span class="text-xs text-slate-400">
+            Next Job Ticket: <strong id="next-job-preview" class="font-mono-num text-amber-300">JOB-000</strong>
+          </span>
+        </div>
+
+        <form onsubmit="window.createRepairJob(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="rep-phone" class="block text-[11px] font-medium text-slate-400 mb-1">Customer Phone *</label>
+            <input id="rep-phone" type="tel" required oninput="window.lookupCustomerForRepair(this.value)"
+              placeholder="e.g. 0771234567"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label for="rep-name" class="block text-[11px] font-medium text-slate-400 mb-1">Customer Name</label>
+            <input id="rep-name" type="text" placeholder="Customer Name"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label for="rep-device" class="block text-[11px] font-medium text-slate-400 mb-1">Device Model *</label>
+            <input id="rep-device" type="text" required placeholder="e.g. iPhone 13 Pro"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label for="rep-issue" class="block text-[11px] font-medium text-slate-400 mb-1">Reported Issue *</label>
+            <input id="rep-issue" type="text" required placeholder="e.g. Cracked Display / Battery"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label for="rep-cost" class="block text-[11px] font-medium text-slate-400 mb-1">Estimated Cost (Rs.) *</label>
+            <input id="rep-cost" type="number" min="0" step="any" required placeholder="0.00"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono-num text-white" />
+          </div>
+          <div>
+            <label for="rep-advance" class="block text-[11px] font-medium text-slate-400 mb-1">Advance Paid (Rs.)</label>
+            <input id="rep-advance" type="number" min="0" step="any" placeholder="0.00"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono-num text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="rep-notes" class="block text-[11px] font-medium text-slate-400 mb-1">Intake Notes</label>
+            <input id="rep-notes" type="text" placeholder="Passcode, accessories received, or special instructions..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
+            <button type="submit"
+              class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
+              Create &amp; Sync Repair Job
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Repair Jobs Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base">Live Repair Queue</h2>
+          <input id="rep-search" type="text" oninput="window.renderRepairs()"
+            placeholder="Filter by Job ID, phone, customer, or device..."
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white w-full sm:w-72" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/70 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">Customer &amp; Phone</th>
+                <th class="py-3 px-4">Device &amp; Issue</th>
+                <th class="py-3 px-4">Est. Cost &amp; Balance</th>
+                <th class="py-3 px-4">Live Workbench Status</th>
+                <th class="py-3 px-4">Shelf / Row</th>
+                <th class="py-3 px-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="repairs-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: INVENTORY & CATEGORIES                                       -->
+    <!-- =================================================================== -->
+    <section id="view-inventory" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Category Manager -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 h-fit">
+          <h2 class="font-bold text-base text-white">Manage Categories</h2>
+          <form onsubmit="window.addCategory(event)" class="flex gap-2">
+            <input id="new-cat-name" type="text" required placeholder="Category Name..."
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+              Add
+            </button>
+          </form>
+          <div id="category-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Product Form & Table -->
+        <div class="lg:col-span-2 space-y-4">
+          <form onsubmit="window.saveInventoryItem(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 id="inv-form-title" class="font-bold text-sm text-emerald-400">Add / Edit Product</h2>
+              <button type="button" onclick="window.resetInventoryForm()" class="text-xs text-slate-400 hover:text-white">
+                Reset Form
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <input id="inv-sku" type="text" required placeholder="SKU (e.g. SKU-06) *"
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-num text-white" />
+              <input id="inv-name" type="text" required placeholder="Product Name *"
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              <select id="inv-category" required
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <input id="inv-cost" type="number" min="0" step="any" required placeholder="Cost Price (Rs.) *"
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-num text-white" />
+              <input id="inv-price" type="number" min="0" step="any" required placeholder="Selling Price (Rs.) *"
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-num text-white" />
+              <input id="inv-stock" type="number" min="0" required placeholder="Stock Qty *"
+                class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono-num text-white" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+                Save Product
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-950/70 text-xs uppercase text-slate-400">
+                  <tr>
+                    <th class="py-3 px-4">SKU</th>
+                    <th class="py-3 px-4">Name</th>
+                    <th class="py-3 px-4">Category</th>
+                    <th class="py-3 px-4">Cost Price</th>
+                    <th class="py-3 px-4">Selling Price</th>
+                    <th class="py-3 px-4">Stock Qty</th>
+                    <th class="py-3 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-tbody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: CUSTOMER BASE                                                -->
+    <!-- =================================================================== -->
+    <section id="view-customers" class="tab-view hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base">Customer Base (Auto-Indexed by Phone)</h2>
+          <input id="cust-search" type="text" oninput="window.renderCustomers()"
+            placeholder="Search phone number or customer name..."
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white w-full sm:w-72" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/70 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="py-3 px-4">Phone</th>
+                <th class="py-3 px-4">Customer Name</th>
+                <th class="py-3 px-4">Visit Count</th>
+                <th class="py-3 px-4">Repair History</th>
+                <th class="py-3 px-4">Total Spent (Rs.)</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: PROFIT REPORTS                                               -->
+    <!-- =================================================================== -->
+    <section id="view-reports" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold uppercase text-slate-400">Today's Revenue</div>
+          <div id="rep-today-rev" class="text-xl font-extrabold font-mono-num text-emerald-400 mt-1.5">Rs. 0.00</div>
+          <div id="rep-today-profit" class="text-xs font-mono-num text-cyan-300 mt-1">Net Profit: Rs. 0.00</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold uppercase text-slate-400">Overall Sales Revenue</div>
+          <div id="rep-total-rev" class="text-xl font-extrabold font-mono-num text-white mt-1.5">Rs. 0.00</div>
+          <div id="rep-total-cost" class="text-xs font-mono-num text-slate-400 mt-1">Total Cost: Rs. 0.00</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold uppercase text-slate-400">Overall Net Retail Profit</div>
+          <div id="rep-net-profit" class="text-xl font-extrabold font-mono-num text-cyan-300 mt-1.5">Rs. 0.00</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold uppercase text-slate-400">Repair Revenue Breakdown</div>
+          <div id="rep-repair-rev" class="text-xl font-extrabold font-mono-num text-amber-300 mt-1.5">Rs. 0.00</div>
+          <div id="rep-repair-count" class="text-xs font-mono-num text-slate-400 mt-1">0 repair jobs logged</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800 font-bold text-base">Sales History</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/70 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="py-3 px-4">Invoice ID</th>
+                <th class="py-3 px-4">Date &amp; Time</th>
+                <th class="py-3 px-4">Customer</th>
+                <th class="py-3 px-4">Method</th>
+                <th class="py-3 px-4">Revenue</th>
+                <th class="py-3 px-4">Net Profit</th>
+                <th class="py-3 px-4">Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="sales-history-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: EDIT CLOSING TIME                                            -->
+  <!-- ===================================================================== -->
+  <div id="closing-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">Set Store Closing Time</h3>
+        <button type="button" onclick="window.closeClosingTimeModal()"
+          class="text-slate-400 hover:text-white text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800">
+          Close
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Choose your daily closing hour and minute (24-hour format). This saves automatically to your Google Account.
+      </p>
+      <div>
+        <label for="closing-time-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Closing Time</label>
+        <input id="closing-time-input" type="time" value="20:00"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-mono-num text-amber-300" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="window.closeClosingTimeModal()"
+          class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200">
+          Cancel
+        </button>
+        <button type="button" onclick="window.saveClosingTime()"
+          class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+          Save Closing Time
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PRINT RECEIPT / JOB TICKET                                   -->
+  <!-- ===================================================================== -->
+  <div id="print-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="print-modal-title" class="font-bold text-base text-white">Receipt Preview</h3>
+        <button type="button" onclick="window.closePrintModal()"
+          class="text-slate-400 hover:text-white text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800">
+          Close
+        </button>
+      </div>
+
+      <div id="print-receipt-area" class="bg-white text-slate-900 rounded-xl p-5 text-xs space-y-3 font-mono-num">
+        <div class="text-center border-b border-dashed border-slate-400 pb-3">
+          <div class="text-base font-extrabold tracking-tight">CONNETsto</div>
+          <div class="text-[11px] text-slate-600">Main Branch: No. 27, Kurundugahahetekma, Elpitiya</div>
+          <div class="text-[11px] text-slate-600">Repair Center: No. 41, Mahalwarawa, Pannipitiya</div>
+        </div>
+        <div id="print-meta" class="space-y-0.5 text-[11px]"></div>
+        <div id="print-body" class="border-y border-dashed border-slate-400 py-2 space-y-1"></div>
+        <div id="print-totals" class="space-y-1 text-right font-bold"></div>
+        <div class="text-center text-[10px] text-slate-500 pt-2">Thank you for choosing CONNETsto!</div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="window.print()"
+          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+          Print Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS & INITIAL DEFAULT STATE
+    // =========================================================================
+    const LOCAL_CACHE_KEY = "connetsto_hub_cloud_cache_v1";
+    const DEFAULT_CATEGORIES = ["Accessories", "Chargers", "Cables", "Displays & Parts", "Repair Services"];
+    const DEFAULT_INVENTORY = [
+      { id: "SKU-01", name: "Tempered Glass Protector", category: "Accessories", cost: 150, price: 450, stock: 50 },
+      { id: "SKU-02", name: "20W USB-C Fast Charger", category: "Chargers", cost: 1100, price: 1850, stock: 25 },
+      { id: "SKU-03", name: "Braided Type-C Data Cable", category: "Cables", cost: 350, price: 750, stock: 40 },
+      { id: "SKU-04", name: "Standard Display Replacement", category: "Displays & Parts", cost: 3200, price: 5500, stock: 15 },
+      { id: "SKU-05", name: "Battery Replacement Service", category: "Repair Services", cost: 1800, price: 3200, stock: 30 }
+    ];
+
+    function createDefaultState() {
+      return {
+        closingTime: "20:00",
+        jobSeq: 0,
+        jobs: [],
+        customers: {},
+        sales: [],
+        inventory: [...DEFAULT_INVENTORY],
+        categories: [...DEFAULT_CATEGORIES],
+        updatedAt: 0
+      };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object") return createDefaultState();
+      return {
+        closingTime: typeof raw.closingTime === "string" && /^\d{2}:\d{2}$/.test(raw.closingTime) ? raw.closingTime : "20:00",
+        jobSeq: Number(raw.jobSeq) || 0,
+        jobs: Array.isArray(raw.jobs) ? raw.jobs : [],
+        customers: raw.customers && typeof raw.customers === "object" ? raw.customers : {},
+        sales: Array.isArray(raw.sales) ? raw.sales : [],
+        inventory: Array.isArray(raw.inventory) ? raw.inventory : [...DEFAULT_INVENTORY],
+        categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : [...DEFAULT_CATEGORIES],
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        return raw ? normalizeState(JSON.parse(raw)) : createDefaultState();
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadLocalCache();
+    let cart = [];
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let toastTimer = null;
+
+    // =========================================================================
+    // 2. FIREBASE INITIALIZATION
+    // =========================================================================
+    const appId = typeof __app_id !== "undefined" ? __app_id : "connetsto-hub";
+    const firebaseConfig = typeof __firebase_config !== "undefined"
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "AIzaSyA1NL24ws2oe8kmoAp181xGs_VKS-5iuQ",
+          authDomain: "connetsto-f816a.firebaseapp.com",
+          projectId: "connetsto-f816a",
+          storageBucket: "connetsto-f816a.firebasestorage.app",
+          messagingSenderId: "143253774883",
+          appId: "1:143253774883:web:4109e9b4bf85fd03ecc796"
+        };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    function getUserHubDocRef(uid) {
+      return doc(db, "artifacts", appId, "users", uid, "connetsto_hub", "main_state");
+    }
+
+    // =========================================================================
+    // 3. CLOUD SYNC & AUTHENTICATION
+    // =========================================================================
+    function showToast(msg, type = "success") {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      const dot = document.getElementById("toast-dot");
+      if (!banner || !text || !dot) return;
+
+      text.textContent = msg;
+      dot.className = type === "error"
+        ? "w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"
+        : type === "info"
+        ? "w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"
+        : "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
+
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 3500);
+    }
+
+    function setCloudStatus(mode, text) {
+      const dot = document.getElementById("cloud-dot");
+      const label = document.getElementById("cloud-status-text");
+      if (!dot || !label) return;
+      label.textContent = text;
+      if (mode === "synced") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+      } else if (mode === "saving") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping";
+      } else if (mode === "error") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+      }
+    }
+
+    async function persistState() {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      renderAll();
+
+      if (currentUser && !currentUser.isAnonymous) {
+        setCloudStatus("saving", "Saving to Cloud...");
+        try {
+          await setDoc(getUserHubDocRef(currentUser.uid), state, { merge: true });
+          setCloudStatus("synced", "Synced with Google Account");
+        } catch (err) {
+          setCloudStatus("error", "Cloud Sync Error");
+          showToast("Saved locally. Cloud sync will retry automatically.", "error");
+        }
+      }
+    }
+
+    function startRealtimeListener(uid) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const ref = getUserHubDocRef(uid);
+      unsubscribeSnapshot = onSnapshot(
+        ref,
+        async (snap) => {
+          if (snap.exists()) {
+            const cloudData = normalizeState(snap.data());
+            if (cloudData.updatedAt >= state.updatedAt) {
+              state = cloudData;
+              localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
+              renderAll();
+            } else {
+              await setDoc(ref, state, { merge: true });
+            }
+          } else {
+            state.updatedAt = Date.now();
+            await setDoc(ref, state, { merge: true });
+          }
+          setCloudStatus("synced", "Synced with Google Account");
+        },
+        (error) => {
+          setCloudStatus("error", "Cloud Permission / Connection Error");
+        }
+      );
+    }
+
+    window.signInWithGoogleAccount = async function () {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        if (result && result.user) {
+          showToast(`Signed in as ${result.user.displayName || result.user.email}`);
+        }
+      } catch (err) {
+        showToast("Google Sign-In cancelled or blocked. Please try again.", "error");
+      }
+    };
+
+    window.signOutGoogleAccount = async function () {
+      try {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        await signOut(auth);
+        showToast("Signed out. Switched to offline local cache.", "info");
+      } catch (err) {
+        showToast("Sign out failed.", "error");
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const profilePill = document.getElementById("user-profile-pill");
+      const signInBtn = document.getElementById("google-signin-btn");
+      const signOutBtn = document.getElementById("google-signout-btn");
+
+      if (user && !user.isAnonymous) {
+        profilePill.classList.remove("hidden");
+        profilePill.classList.add("flex");
+        signInBtn.classList.add("hidden");
+        signOutBtn.classList.remove("hidden");
+
+        document.getElementById("user-display-name").textContent = user.displayName || "Google Account";
+        document.getElementById("user-email").textContent = user.email || user.uid;
+        if (user.photoURL) {
+          document.getElementById("user-avatar").src = user.photoURL;
+        }
+        startRealtimeListener(user.uid);
+      } else {
+        profilePill.classList.add("hidden");
+        profilePill.classList.remove("flex");
+        signInBtn.classList.remove("hidden");
+        signOutBtn.classList.add("hidden");
+        setCloudStatus("offline", "Offline / Local Cache");
+      }
+    });
+
+    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+      signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+    }
+
+    // =========================================================================
+    // 4. CLOCKS, EDITABLE CLOSING TIME & NAVIGATION
+    // =========================================================================
+    function formatRs(val) {
+      return "Rs. " + Number(val || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatJobId(seq) {
+      return "JOB-" + String(seq).padStart(3, "0");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const dateEl = document.getElementById("hdr-date");
+      const timeEl = document.getElementById("hdr-time");
+      const closeEl = document.getElementById("hdr-closing");
+      const targetEl = document.getElementById("hdr-close-target");
+
+      if (dateEl) dateEl.textContent = now.toLocaleDateString("en-GB");
+      if (timeEl) timeEl.textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+
+      const targetStr = state.closingTime || "20:00";
+      if (targetEl) targetEl.textContent = targetStr;
+
+      if (closeEl) {
+        const [hh, mm] = targetStr.split(":").map((n) => parseInt(n, 10) || 0);
+        const closeDate = new Date(now);
+        closeDate.setHours(hh, mm, 0, 0);
+        let diffSec = Math.max(0, Math.floor((closeDate - now) / 1000));
+        const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+        const s = String(diffSec % 60).padStart(2, "0");
+        closeEl.textContent = `${h}:${m}:${s}`;
+      }
+    }
+
+    window.openClosingTimeModal = function () {
+      document.getElementById("closing-time-input").value = state.closingTime || "20:00";
+      document.getElementById("closing-modal").classList.remove("hidden");
+    };
+
+    window.closeClosingTimeModal = function () {
+      document.getElementById("closing-modal").classList.add("hidden");
+    };
+
+    window.saveClosingTime = async function () {
+      const val = document.getElementById("closing-time-input").value || "20:00";
+      state.closingTime = val;
+      window.closeClosingTimeModal();
+      updateClocks();
+      await persistState();
+      showToast(`Store closing time updated to ${val}.`);
+    };
+
+    window.switchTab = function (tabName) {
+      document.querySelectorAll(".tab-view").forEach((el) => el.classList.add("hidden"));
+      const activeSection = document.getElementById("view-" + tabName);
+      if (activeSection) activeSection.classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition flex items-center gap-2"
+          : "tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2";
+      });
+    };
+
+    // =========================================================================
+    // 5. POS BILLING
+    // =========================================================================
+    function renderCategoryDropdowns() {
+      const filterSel = document.getElementById("pos-cat-filter");
+      const invSel = document.getElementById("inv-category");
+
+      if (filterSel) {
+        const prev = filterSel.value || "ALL";
+        filterSel.innerHTML = `<option value="ALL">All Categories</option>` +
+          state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        filterSel.value = state.categories.includes(prev) ? prev : "ALL";
+      }
+
+      if (invSel) {
+        invSel.innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      }
+    }
+
+    window.renderCatalog = function () {
+      const q = (document.getElementById("pos-search")?.value || "").trim().toLowerCase();
+      const cat = document.getElementById("pos-cat-filter")?.value || "ALL";
+      const grid = document.getElementById("pos-catalog");
+      if (!grid) return;
+
+      const items = state.inventory.filter((it) => {
+        const matchCat = cat === "ALL" || it.category === cat;
+        const matchQ =
+          it.name.toLowerCase().includes(q) ||
+          it.id.toLowerCase().includes(q) ||
+          it.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">No matching products found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((it) => `
+        <button type="button" onclick="window.addToCart('${escapeHtml(it.id)}')"
+          class="text-left bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-mono-num">${escapeHtml(it.id)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">${escapeHtml(it.category)}</span>
+            </div>
+            <div class="font-bold text-sm text-white mt-2">${escapeHtml(it.name)}</div>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800">
+            <span class="font-mono-num font-bold text-emerald-400 text-sm">${formatRs(it.price)}</span>
+            <span class="text-[11px] font-mono-num text-slate-400">Stock: ${Number(it.stock || 0)}</span>
+          </div>
+        </button>
+      `).join("");
+    };
+
+    window.lookupCustomerForPos = function (phone) {
+      const cust = state.customers[(phone || "").trim()];
+      if (cust && cust.name) {
+        document.getElementById("pos-cname").value = cust.name;
+      }
+    };
+
+    window.lookupCustomerForRepair = function (phone) {
+      const cust = state.customers[(phone || "").trim()];
+      if (cust && cust.name) {
+        document.getElementById("rep-name").value = cust.name;
+      }
+    };
+
+    window.addToCart = function (skuId) {
+      const prod = state.inventory.find((p) => p.id === skuId);
+      if (!prod) return;
+      const existing = cart.find((c) => c.id === skuId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: prod.id,
+          name: prod.name,
+          cost: Number(prod.cost || 0),
+          price: Number(prod.price || 0),
+          qty: 1
+        });
+      }
+      window.renderCart();
+    };
+
+    window.changeQty = function (idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      window.renderCart();
+    };
+
+    window.clearCart = function () {
+      cart = [];
+      window.renderCart();
+    };
+
+    window.renderCart = function () {
+      const box = document.getElementById("pos-cart-items");
+      if (!box) return;
+
+      if (cart.length === 0) {
+        box.innerHTML = `<p class="py-6 text-center text-slate-500 text-xs">Cart is empty. Tap any product to add.</p>`;
+      } else {
+        box.innerHTML = cart.map((c, i) => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-medium text-white">${escapeHtml(c.name)}</div>
+              <div class="text-xs text-slate-400 font-mono-num">${formatRs(c.price)} &times; ${c.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono-num">
+              <button type="button" onclick="window.changeQty(${i}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">-</button>
+              <span class="w-6 text-center">${c.qty}</span>
+              <button type="button" onclick="window.changeQty(${i}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const totalCost = cart.reduce((sum, c) => sum + c.cost * c.qty, 0);
+      const disc = Math.max(0, Number(document.getElementById("bill-discount")?.value || 0));
+      const net = Math.max(0, subtotal - disc);
+      const profit = net - totalCost;
+
+      document.getElementById("bill-subtotal").textContent = formatRs(subtotal);
+      document.getElementById("bill-total").textContent = formatRs(net);
+      document.getElementById("bill-profit").textContent = formatRs(profit);
+    };
+
+    function upsertCustomer(phone, name, spentDelta = 0, visitDelta = 0) {
+      const clean = (phone || "").trim();
+      if (!clean) return;
+      const prev = state.customers[clean] || { phone: clean, name: "", spent: 0, visits: 0 };
+      state.customers[clean] = {
+        phone: clean,
+        name: (name || "").trim() || prev.name || "Walk-in Customer",
+        spent: Number(prev.spent || 0) + Number(spentDelta || 0),
+        visits: Number(prev.visits || 0) + Number(visitDelta || 0)
+      };
+    }
+
+    window.completeSale = async function () {
+      if (cart.length === 0) {
+        showToast("Please add at least one item to the bill.", "error");
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const totalCost = cart.reduce((sum, c) => sum + c.cost * c.qty, 0);
+      const disc = Math.max(0, Number(document.getElementById("bill-discount")?.value || 0));
+      const net = Math.max(0, subtotal - disc);
+      const profit = net - totalCost;
+      const phone = (document.getElementById("pos-phone").value || "").trim();
+      const cname = (document.getElementById("pos-cname").value || "").trim() || "Walk-in Customer";
+      const method = document.getElementById("bill-payment-method").value || "Cash";
+
+      cart.forEach((line) => {
+        if (!line.isRepair) {
+          const item = state.inventory.find((p) => p.id === line.id);
+          if (item) item.stock = Math.max(0, Number(item.stock || 0) - line.qty);
+        }
+      });
+
+      if (phone) {
+        upsertCustomer(phone, cname, net, 1);
+      }
+
+      const invoice = {
+        id: "INV-" + String(state.sales.length + 1).padStart(4, "0"),
+        at: new Date().toISOString(),
+        phone,
+        customer: cname,
+        method,
+        subtotal,
+        discount: disc,
+        cost: totalCost,
+        total: net,
+        profit,
+        items: cart.map((c) => ({ ...c }))
+      };
+
+      state.sales.unshift(invoice);
+      cart = [];
+      document.getElementById("bill-discount").value = "0";
+      await persistState();
+      showToast(`Sale ${invoice.id} completed (${formatRs(net)}).`);
+      window.openSaleReceipt(invoice);
+    };
+
+    window.openSaleReceipt = function (invoice) {
+      document.getElementById("print-modal-title").textContent = `Receipt — ${invoice.id}`;
+      document.getElementById("print-meta").innerHTML = `
+        <div><strong>Invoice ID:</strong> ${escapeHtml(invoice.id)}</div>
+        <div><strong>Date &amp; Time:</strong> ${new Date(invoice.at).toLocaleString("en-GB")}</div>
+        <div><strong>Customer:</strong> ${escapeHtml(invoice.customer)} ${invoice.phone ? "(" + escapeHtml(invoice.phone) + ")" : ""}</div>
+        <div><strong>Payment Method:</strong> ${escapeHtml(invoice.method)}</div>
+      `;
+      document.getElementById("print-body").innerHTML = invoice.items.map((it) => `
+        <div class="flex justify-between">
+          <span>${escapeHtml(it.name)} &times; ${it.qty}</span>
+          <span>${formatRs(it.price * it.qty)}</span>
+        </div>
+      `).join("");
+      document.getElementById("print-totals").innerHTML = `
+        <div class="font-normal text-slate-600">Subtotal: ${formatRs(invoice.subtotal)}</div>
+        <div class="font-normal text-slate-600">Discount: ${formatRs(invoice.discount)}</div>
+        <div class="text-sm">NET TOTAL: ${formatRs(invoice.total)}</div>
+      `;
+      document.getElementById("print-modal").classList.remove("hidden");
+    };
+
+    window.openReceiptById = function (invId) {
+      const inv = state.sales.find((s) => s.id === invId);
+      if (inv) window.openSaleReceipt(inv);
+    };
+
+    window.closePrintModal = function () {
+      document.getElementById("print-modal").classList.add("hidden");
+    };
+
+    // =========================================================================
+    // 6. REPAIR JOBS INTAKE & LIVE QUEUE
+    // =========================================================================
+    window.createRepairJob = async function (e) {
+      e.preventDefault();
+      const phone = document.getElementById("rep-phone").value.trim();
+      const name = document.getElementById("rep-name").value.trim() || "Customer";
+      const device = document.getElementById("rep-device").value.trim();
+      const issue = document.getElementById("rep-issue").value.trim();
+      const estCost = Math.max(0, Number(document.getElementById("rep-cost").value || 0));
+      const advancePaid = Math.max(0, Number(document.getElementById("rep-advance").value || 0));
+      const notes = document.getElementById("rep-notes").value.trim();
+
+      if (!phone || !device || !issue) return;
+
+      state.jobSeq += 1;
+      const jobId = formatJobId(state.jobSeq);
+
+      upsertCustomer(phone, name, advancePaid, 1);
+
+      state.jobs.unshift({
+        jobId,
+        phone,
+        customer: name,
+        device,
+        issue,
+        estCost,
+        advancePaid,
+        notes,
+        techNotes: "",
+        status: "Incoming",
+        shelf: "",
+        createdAt: new Date().toISOString(),
+        updatedAt: Date.now()
+      });
+
+      e.target.reset();
+      await persistState();
+      showToast(`Repair Job ${jobId} created and synced to cloud.`);
+    };
+
+    window.addJobToPosBill = function (jobId) {
+      const job = state.jobs.find((j) => j.jobId === jobId);
+      if (!job) return;
+      const balance = Math.max(0, Number(job.estCost || 0) - Number(job.advancePaid || 0));
+      if (!cart.find((c) => c.id === job.jobId)) {
+        cart.push({
+          id: job.jobId,
+          name: `Repair Balance: ${job.device} (${job.jobId})`,
+          cost: 0,
+          price: balance,
+          qty: 1,
+          isRepair: true
+        });
+      }
+      document.getElementById("pos-phone").value = job.phone || "";
+      document.getElementById("pos-cname").value = job.customer || "";
+      window.renderCart();
+      window.switchTab("pos");
+      showToast(`Added ${job.jobId} balance (${formatRs(balance)}) to POS Checkout.`);
+    };
+
+    function getStatusBadge(status) {
+      if (status === "Approved & In Progress") {
+        return "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30";
+      }
+      if (status === "Completed & Shelved") {
+        return "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+      }
+      return "bg-amber-500/20 text-amber-300 border border-amber-500/30";
+    }
+
+    window.renderRepairs = function () {
+      const tbody = document.getElementById("repairs-tbody");
+      if (!tbody) return;
+      const q = (document.getElementById("rep-search")?.value || "").trim().toLowerCase();
+
+      const filtered = state.jobs.filter((j) =>
+        (j.jobId || "").toLowerCase().includes(q) ||
+        (j.phone || "").toLowerCase().includes(q) ||
+        (j.customer || "").toLowerCase().includes(q) ||
+        (j.device || "").toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-500">No repair jobs logged yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((j) => {
+        const est = Number(j.estCost || 0);
+        const adv = Number(j.advancePaid || 0);
+        const bal = Math.max(0, est - adv);
+        return `
+          <tr>
+            <td class="py-3 px-4 font-mono-num font-bold text-amber-300">${escapeHtml(j.jobId)}</td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-white">${escapeHtml(j.customer)}</div>
+              <div class="text-xs text-slate-400 font-mono-num">${escapeHtml(j.phone)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="text-white font-medium">${escapeHtml(j.device)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(j.issue)}</div>
+              ${j.techNotes ? `<div class="text-[11px] text-cyan-300 mt-0.5">Tech Note: ${escapeHtml(j.techNotes)}</div>` : ""}
+            </td>
+            <td class="py-3 px-4 font-mono-num text-xs">
+              <div class="text-slate-200">Est: ${formatRs(est)}</div>
+              <div class="text-emerald-400">Adv: ${formatRs(adv)} | Bal: ${formatRs(bal)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${getStatusBadge(j.status)}">
+                ${escapeHtml(j.status || "Incoming")}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-mono-num text-xs text-emerald-300">
+              ${escapeHtml(j.shelf || "Unassigned")}
+            </td>
+            <td class="py-3 px-4">
+              <button type="button" onclick="window.addJobToPosBill('${escapeHtml(j.jobId)}')"
+                class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold">
+                Bill Balance
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    // =========================================================================
+    // 7. INVENTORY & CATEGORIES
+    // =========================================================================
+    window.addCategory = async function (e) {
+      e.preventDefault();
+      const input = document.getElementById("new-cat-name");
+      const name = (input.value || "").trim();
+      if (!name) return;
+      if (!state.categories.includes(name)) {
+        state.categories.push(name);
+        await persistState();
+        showToast(`Category "${name}" added.`);
+      }
+      input.value = "";
+    };
+
+    window.editInventoryItem = function (skuId) {
+      const item = state.inventory.find((i) => i.id === skuId);
+      if (!item) return;
+      document.getElementById("inv-sku").value = item.id;
+      document.getElementById("inv-name").value = item.name;
+      document.getElementById("inv-category").value = item.category;
+      document.getElementById("inv-cost").value = item.cost;
+      document.getElementById("inv-price").value = item.price;
+      document.getElementById("inv-stock").value = item.stock;
+      document.getElementById("inv-form-title").textContent = `Editing Product: ${item.id}`;
+    };
+
+    window.resetInventoryForm = function () {
+      document.getElementById("inv-sku").value = "";
+      document.getElementById("inv-name").value = "";
+      document.getElementById("inv-cost").value = "";
+      document.getElementById("inv-price").value = "";
+      document.getElementById("inv-stock").value = "";
+      document.getElementById("inv-form-title").textContent = "Add / Edit Product";
+    };
+
+    window.saveInventoryItem = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("inv-sku").value.trim();
+      const name = document.getElementById("inv-name").value.trim();
+      const category = document.getElementById("inv-category").value;
+      const cost = Math.max(0, Number(document.getElementById("inv-cost").value || 0));
+      const price = Math.max(0, Number(document.getElementById("inv-price").value || 0));
+      const stock = Math.max(0, parseInt(document.getElementById("inv-stock").value || "0", 10));
+
+      if (!id || !name) return;
+      const idx = state.inventory.findIndex((i) => i.id.toLowerCase() === id.toLowerCase());
+      const obj = { id, name, category, cost, price, stock };
+      if (idx >= 0) state.inventory[idx] = obj;
+      else state.inventory.push(obj);
+
+      window.resetInventoryForm();
+      await persistState();
+      showToast(`Product ${id} saved.`);
+    };
+
+    window.deleteInventoryItem = async function (skuId) {
+      state.inventory = state.inventory.filter((i) => i.id !== skuId);
+      await persistState();
+      showToast(`Product ${skuId} deleted.`, "info");
+    };
+
+    function renderInventory() {
+      const catWrap = document.getElementById("category-list");
+      if (catWrap) {
+        catWrap.innerHTML = state.categories.map((c) => `
+          <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200">
+            ${escapeHtml(c)}
+          </span>
+        `).join("");
+      }
+
+      const tbody = document.getElementById("inventory-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = state.inventory.map((it) => `
+        <tr>
+          <td class="py-3 px-4 font-mono-num text-cyan-300 font-semibold">${escapeHtml(it.id)}</td>
+          <td class="py-3 px-4 text-white font-medium">${escapeHtml(it.name)}</td>
+          <td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(it.category)}</td>
+          <td class="py-3 px-4 font-mono-num text-slate-300">${formatRs(it.cost)}</td>
+          <td class="py-3 px-4 font-mono-num text-emerald-400 font-semibold">${formatRs(it.price)}</td>
+          <td class="py-3 px-4 font-mono-num">${Number(it.stock || 0)}</td>
+          <td class="py-3 px-4 flex gap-1.5">
+            <button type="button" onclick="window.editInventoryItem('${escapeHtml(it.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300">
+              Edit
+            </button>
+            <button type="button" onclick="window.deleteInventoryItem('${escapeHtml(it.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold text-rose-300">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 8. CUSTOMER BASE & PROFIT REPORTS
+    // =========================================================================
+    window.renderCustomers = function () {
+      const tbody = document.getElementById("customers-tbody");
+      if (!tbody) return;
+      const q = (document.getElementById("cust-search")?.value || "").trim().toLowerCase();
+      const all = Object.values(state.customers);
+      document.getElementById("badge-cust-count").textContent = String(all.length);
+
+      const filtered = all.filter((c) =>
+        (c.phone || "").toLowerCase().includes(q) || (c.name || "").toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-slate-500">No customers indexed yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c) => {
+        const repJobs = state.jobs.filter((j) => j.phone === c.phone);
+        const repSummary = repJobs.length
+          ? `${repJobs.length} job(s): ` + repJobs.map((j) => j.jobId).join(", ")
+          : "None";
+        return `
+          <tr>
+            <td class="py-3 px-4 font-mono-num text-cyan-300 font-semibold">${escapeHtml(c.phone)}</td>
+            <td class="py-3 px-4 text-white font-medium">${escapeHtml(c.name)}</td>
+            <td class="py-3 px-4 font-mono-num">${Number(c.visits || 0)}</td>
+            <td class="py-3 px-4 text-xs text-slate-300 font-mono-num">${escapeHtml(repSummary)}</td>
+            <td class="py-3 px-4 font-mono-num text-emerald-400 font-semibold">${formatRs(c.spent)}</td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    function renderReports() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const todaySales = state.sales.filter((s) => String(s.at || "").slice(0, 10) === todayIso);
+
+      const todayRev = todaySales.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      const todayProfit = todaySales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+
+      const totalRev = state.sales.reduce((sum, s) => sum + Number(s.total || 0), 0);
+      const totalProfit = state.sales.reduce((sum, s) => sum + Number(s.profit || 0), 0);
+      const totalCost = Math.max(0, totalRev - totalProfit);
+
+      const repairRev = state.jobs.reduce((sum, j) => sum + Number(j.estCost || 0), 0);
+
+      document.getElementById("rep-today-rev").textContent = formatRs(todayRev);
+      document.getElementById("rep-today-profit").textContent = `Net Profit: ${formatRs(todayProfit)}`;
+      document.getElementById("rep-total-rev").textContent = formatRs(totalRev);
+      document.getElementById("rep-total-cost").textContent = `Total Cost: ${formatRs(totalCost)}`;
+      document.getElementById("rep-net-profit").textContent = formatRs(totalProfit);
+      document.getElementById("rep-repair-rev").textContent = formatRs(repairRev);
+      document.getElementById("rep-repair-count").textContent = `${state.jobs.length} repair jobs logged`;
+
+      const tbody = document.getElementById("sales-history-tbody");
+      if (!tbody) return;
+      if (state.sales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-500">No sales completed yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.sales.map((s) => `
+        <tr>
+          <td class="py-3 px-4 font-mono-num font-bold text-cyan-300">${escapeHtml(s.id)}</td>
+          <td class="py-3 px-4 text-xs text-slate-400 font-mono-num">${new Date(s.at).toLocaleString("en-GB")}</td>
+          <td class="py-3 px-4 text-white">${escapeHtml(s.customer)}</td>
+          <td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(s.method || "Cash")}</td>
+          <td class="py-3 px-4 font-mono-num text-emerald-400 font-semibold">${formatRs(s.total)}</td>
+          <td class="py-3 px-4 font-mono-num text-cyan-300">${formatRs(s.profit)}</td>
+          <td class="py-3 px-4">
+            <button type="button" onclick="window.openReceiptById('${escapeHtml(s.id)}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">
+              Receipt
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      const badgeId = formatJobId(state.jobSeq);
+      document.getElementById("badge-job-seq").textContent = badgeId;
+      const previewEl = document.getElementById("next-job-preview");
+      if (previewEl) previewEl.textContent = formatJobId(state.jobSeq + 1);
+
+      renderCategoryDropdowns();
+      window.renderCatalog();
+      window.renderCart();
+      window.renderRepairs();
+      renderInventory();
+      window.renderCustomers();
+      renderReports();
+      updateClocks();
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_CACHE_KEY) {
+        state = loadLocalCache();
+        renderAll();
+      }
+    });
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
+```
